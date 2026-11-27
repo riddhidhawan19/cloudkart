@@ -1,0 +1,19 @@
+#!/bin/bash
+fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+curl -fsSL https://get.docker.com | sh
+iptables -I INPUT -p tcp --dport 80 -j ACCEPT
+iptables -I INPUT -p tcp --dport 5432 -j ACCEPT
+mkdir -p /opt/cloudkart && cd /opt/cloudkart
+echo '${app_tgz}' | base64 -d | tar xz
+cat > .env <<ENVEOF
+DATABASE_URL=postgres://kart:kartpass@${db_host}:5432/cloudkart
+JWT_SECRET=${jwt_secret}
+ADMIN_EMAIL=admin@cloudkart.com
+ADMIN_PASSWORD=${admin_password}
+S3_ENDPOINT=${s3_endpoint}
+S3_REGION=${region}
+S3_BUCKET=${bucket}
+S3_ACCESS_KEY=${s3_access}
+S3_SECRET_KEY=${s3_secret}
+ENVEOF
+docker compose -f docker-compose.cloud-${role}.yml up -d --build

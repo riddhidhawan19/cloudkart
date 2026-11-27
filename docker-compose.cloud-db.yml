@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: kart, POSTGRES_PASSWORD: kartpass, POSTGRES_DB: cloudkart }
+    ports: ["5432:5432"]
+    volumes: [dbdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+  app:
+    build: .
+    ports: ["80:3000"]
+    env_file: .env
+    depends_on: [db]
+    restart: unless-stopped
+volumes: { dbdata: {} }

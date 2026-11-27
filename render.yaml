@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: cloudkart
+    runtime: node
+    plan: free
+    buildCommand: npm install --prefix backend
+    startCommand: node backend/server.js
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cloudkart-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@cloudkart.com
+      - key: ADMIN_PASSWORD
+        value: Admin@123
+databases:
+  - name: cloudkart-db
+    plan: free

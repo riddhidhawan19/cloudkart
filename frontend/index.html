@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudKart</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--ink:#13233a;--mut:#5d6b7d;--card:#fff;--line:#d5dbe3;--acc:#e8590c;--ok:#1b8a4b;--bad:#c92a2a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif}
+header{background:var(--ink);color:#fff;display:flex;gap:20px;align-items:center;padding:14px 24px;flex-wrap:wrap}
+header h1{margin:0;font-size:24px;font-weight:800;margin-right:auto}
+nav button,.btn{font:inherit;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600}
+nav button{background:transparent;color:#cfd8e3}nav button.on{background:#fff;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #4c9aff;outline-offset:2px}
+main{max-width:1050px;margin:24px auto;padding:0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card .pad{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ph{height:150px;display:grid;place-items:center;font-size:54px;font-weight:800;color:#fff;background:linear-gradient(135deg,#13233a,#3b5b86)}
+.card img{height:150px;width:100%;object-fit:cover}
+.price{font-size:20px;font-weight:800}.mut{color:var(--mut);font-size:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+input,textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:4px 0 12px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:15px}
+.bar{height:14px;background:#e3e8ee;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .6s}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
+.msg{padding:10px 14px;border-radius:8px;margin-bottom:14px;background:#fff3bf}.msg.err{background:#ffe3e3;color:var(--bad)}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between}.qty{width:64px;margin:0}
+</style></head><body><div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect,useCallback}=React;
+const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+async function api(path,opts={},tok){
+  const h={...(opts.headers||{})}; if(tok)h.Authorization='Bearer '+tok;
+  if(opts.body&&!(opts.body instanceof FormData)){h['Content-Type']='application/json';opts.body=JSON.stringify(opts.body);}
+  const r=await fetch('/api'+path,{...opts,headers:h}); const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||'Request failed'); return d;
+}
+function Shop({cart,setCart}){
+  const[items,setItems]=useState([]);
+  useEffect(()=>{api('/products').then(setItems)},[]);
+  const add=p=>setCart(c=>({...c,[p.id]:{p,qty:Math.min((c[p.id]?c[p.id].qty:0)+1,p.stock)}}));
+  return <div className="grid">{items.map(p=><div className="card" key={p.id}>
+    {p.image_key?<img src={'/api/img/'+p.image_key} alt={p.name}/>:<div className="ph">{p.name[0]}</div>}
+    <div className="pad"><b>{p.name}</b><span className="mut">{p.description}</span>
+    <span className="price">{money(p.price)}</span>
+    <span className="mut">{p.stock>0?p.stock+' in stock':'Out of stock'}</span>
+    <button className="btn" disabled={p.stock<1} onClick={()=>add(p)}>Add to cart</button></div></div>)}</div>;
+}
+function Cart({cart,setCart,tok,go,flash}){
+  const lines=Object.values(cart), total=lines.reduce((s,l)=>s+l.p.price*l.qty,0);
+  const order=async()=>{if(!tok){go('login');return}try{const o=await api('/orders',{method:'POST',body:{items:lines.map(l=>({id:l.p.id,qty:l.qty}))}},tok);
+    setCart({});flash('Order #'+o.id+' placed. Total '+money(o.total));go('orders');}catch(e){flash(e.message,true)}};
+  if(!lines.length)return <div className="panel">Your cart is empty. Add something from the shop.</div>;
+  return <div className="panel"><table><tbody>{lines.map(l=><tr key={l.p.id}><td>{l.p.name}</td>
+    <td><input className="qty" type="number" min="1" max={l.p.stock} value={l.qty} aria-label={'Quantity of '+l.p.name}
+      onChange={e=>setCart(c=>({...c,[l.p.id]:{...l,qty:Math.max(1,Math.min(l.p.stock,+e.target.value||1))}}))}/></td>
+    <td>{money(l.p.price*l.qty)}</td><td><button className="btn" onClick={()=>setCart(c=>{const n={...c};delete n[l.p.id];return n})}>Remove</button></td></tr>)}</tbody></table>
+    <div className="row" style={{marginTop:16}}><span className="price">Total {money(total)}</span>
+    <button className="btn" onClick={order}>{tok?'Place order':'Log in to order'}</button></div></div>;
+}
+function Orders({tok}){
+  const[o,setO]=useState([]); useEffect(()=>{api('/orders',{},tok).then(setO).catch(()=>{})},[tok]);
+  if(!o.length)return <div className="panel">No orders yet.</div>;
+  return <div className="panel"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody>
+    {o.map(x=><tr key={x.id}><td>#{x.id}</td><td>{x.customer}</td><td>{x.items}</td><td>{money(x.total)}</td><td>{x.status}</td></tr>)}</tbody></table></div>;
+}
+function Auth({onAuth,flash}){
+  const[mode,setMode]=useState('login'),[f,setF]=useState({name:'',email:'',password:''});
+  const set=k=>e=>setF({...f,[k]:e.target.value});
+  const submit=async()=>{try{onAuth(await api('/'+mode,{method:'POST',body:f}))}catch(e){flash(e.message,true)}};
+  return <div className="panel" style={{maxWidth:420}}><h2>{mode==='login'?'Log in':'Create account'}</h2>
+    {mode==='register'&&<label>Name<input value={f.name} onChange={set('name')}/></label>}
+    <label>Email<input type="email" value={f.email} onChange={set('email')}/></label>
+    <label>Password<input type="password" value={f.password} onChange={set('password')}/></label>
+    <div className="row"><button className="btn" onClick={submit}>{mode==='login'?'Log in':'Sign up'}</button>
+    <button className="btn" style={{background:'#5d6b7d'}} onClick={()=>setMode(mode==='login'?'register':'login')}>{mode==='login'?'New here? Sign up':'Have an account? Log in'}</button></div></div>;
+}
+function Admin({tok,flash}){
+  const[f,setF]=useState({name:'',price:'',stock:'',description:''}),[file,setFile]=useState(null);
+  const set=k=>e=>setF({...f,[k]:e.target.value});
+  const save=async()=>{const fd=new FormData();Object.entries(f).forEach(([k,v])=>fd.append(k,v));if(file)fd.append('image',file);
+    try{await api('/products',{method:'POST',body:fd},tok);flash('Product added.');setF({name:'',price:'',stock:'',description:''});setFile(null)}catch(e){flash(e.message,true)}};
+  return <div className="panel" style={{maxWidth:520}}><h2>Add a product</h2>
+    <label>Name<input value={f.name} onChange={set('name')}/></label><label>Price (₹)<input type="number" value={f.price} onChange={set('price')}/></label>
+    <label>Stock<input type="number" value={f.stock} onChange={set('stock')}/></label><label>Description<textarea value={f.description} onChange={set('description')}/></label>
+    <label>Product image<input type="file" accept="image/*" onChange={e=>setFile(e.target.files[0])}/></label>
+    <button className="btn" onClick={save}>Save product</button></div>;
+}
+function Monitor(){
+  const[m,setM]=useState(null),[h,setH]=useState(null);
+  useEffect(()=>{const t=()=>{api('/metrics').then(setM).catch(()=>{});fetch('/api/health').then(r=>r.json()).then(setH).catch(()=>setH({api:false}))};t();const i=setInterval(t,3000);return()=>clearInterval(i)},[]);
+  const Bar=({l,v,s})=><div style={{marginBottom:16}}><div className="row"><b>{l}</b><span>{v}%{s?' · '+s:''}</span></div><div className="bar"><i style={{width:v+'%'}}/></div></div>;
+  const Dot=({ok,l})=><span style={{marginRight:22}}><span className="dot" style={{background:ok?'var(--ok)':'var(--bad)'}}/>{l}</span>;
+  return <div className="panel" style={{maxWidth:620}}><h2>Cloud monitor</h2>
+    {h&&<p><Dot ok={h.api} l="API server"/><Dot ok={h.database} l="Database"/><Dot ok={h.storage} l="Object storage"/></p>}
+    {m?<><Bar l="CPU load" v={m.cpuPercent} s={m.cpus+' cores'}/><Bar l="Memory" v={m.memPercent} s={m.memUsedMB+' / '+m.memTotalMB+' MB'}/>
+    <p className="mut">Host {m.host} · up {m.uptimeMin} min · {m.requests} API requests · refreshes every 3 s</p></>:<p>Loading…</p>}</div>;
+}
+function App(){
+  const[tab,setTab]=useState('shop'),[cart,setCart]=useState({}),[msg,setMsg]=useState(null);
+  const[sess,setSess]=useState(()=>{try{return JSON.parse(localStorage.getItem('sess'))}catch{return null}});
+  const flash=(t,err)=>{setMsg({t,err});setTimeout(()=>setMsg(null),5000)};
+  const onAuth=s=>{localStorage.setItem('sess',JSON.stringify(s));setSess(s);setTab('shop');flash('Welcome, '+s.user.name)};
+  const out=()=>{localStorage.removeItem('sess');setSess(null);setTab('shop')};
+  const tok=sess&&sess.token, admin=sess&&sess.user.role==='admin', n=Object.values(cart).reduce((s,l)=>s+l.qty,0);
+  const T=(k,l)=><button className={tab===k?'on':''} onClick={()=>setTab(k)}>{l}</button>;
+  return <><header><h1>CloudKart</h1><nav style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+    {T('shop','Shop')}{T('cart','Cart ('+n+')')}{tok&&T('orders',admin?'All orders':'My orders')}{admin&&T('admin','Add product')}{T('monitor','Monitor')}
+    {tok?<button onClick={out}>Log out ({sess.user.name})</button>:T('login','Log in')}</nav></header>
+  <main>{msg&&<div className={'msg'+(msg.err?' err':'')} role="status">{msg.t}</div>}
+    {tab==='shop'&&<Shop cart={cart} setCart={setCart}/>}
+    {tab==='cart'&&<Cart cart={cart} setCart={setCart} tok={tok} go={setTab} flash={flash}/>}
+    {tab==='orders'&&<Orders tok={tok}/>}{tab==='admin'&&admin&&<Admin tok={tok} flash={flash}/>}
+    {tab==='monitor'&&<Monitor/>}{tab==='login'&&<Auth onAuth={onAuth} flash={flash}/>}</main></>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>
