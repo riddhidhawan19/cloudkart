@@ -79,14 +79,14 @@ function Card({p}){const{addToCart,wish,toggleWish}=useApp();const liked=wish.so
     <div className="pad"><span className="tag">{p.category}</span><a href={'#/product/'+p.id}><h3>{p.name}</h3></a>
     <span className="price">{money(p.price)}</span><span className="mut"><Stock p={p}/></span>
     <button className="btn" style={{marginTop:'auto'}} disabled={p.stock<1} onClick={()=>addToCart(p,1)}>Add to cart</button></div></div>;}
-function useFetch(path,deps){const[s,setS]=useState({loading:true});
-  useEffect(()=>{let on=true;setS(x=>({...x,loading:true,error:null}));api(path).then(d=>on&&setS({data:d,loading:false})).catch(e=>on&&setS({error:e.message,loading:false}));return()=>{on=false}},deps);return s;}
+function useFetch(path,deps,tok){const[s,setS]=useState({loading:true});
+  useEffect(()=>{let on=true;setS(x=>({...x,loading:true,error:null}));api(path,{},tok).then(d=>on&&setS({data:d,loading:false})).catch(e=>on&&setS({error:e.message,loading:false}));return()=>{on=false}},deps);return s;}
 
 function Home(){
   const f=useFetch('/products?limit=8',[]),n=useFetch('/products?sort=newest&limit=4',[]),b=useFetch('/products?sort=popular&limit=4',[]);
   const best=b.data?b.data.items.filter(p=>p.sold>0):[];
   return <>
-    <div className="hero"><h1>Everyday essentials, delivered.</h1><p>Browse the CloudKart catalogue, save favourites and track every order. Built on a load-balanced cloud deployment.</p><a className="btn" href="#/shop">Shop now</a></div>
+    <div className="hero"><h1>Everyday essentials, delivered.</h1><p>Browse the CloudKart catalogue, save favourites and track every order. Built on Render with managed PostgreSQL and cloud object storage.</p><a className="btn" href="#/shop">Shop now</a></div>
     {f.data&&<div className="cats">{f.data.categories.map(c=><a key={c.category} href={'#/shop?category='+encodeURIComponent(c.category)}>{c.category} <span className="mut">({c.n})</span></a>)}</div>}
     <div className="sec-h"><h2>Featured products</h2><a href="#/shop" className="mut">View all →</a></div>
     {f.loading?<Skel n={4}/>:f.error?<div className="panel err">{f.error}</div>:<div className="grid">{f.data.items.slice(0,4).map(p=><Card key={p.id} p={p}/>)}</div>}
@@ -168,11 +168,11 @@ function Cart(){
     </div></div>;}
 
 const FLOW=['placed','processing','shipped','delivered'];
-function Orders(){const{tok}=useApp(),r=useFetch('/orders',[tok]);
+function Orders(){const{tok}=useApp(),r=useFetch('/orders',[tok],tok);
   if(!tok)return <div className="panel empty"><a className="btn" href="#/login">Log in to see your orders</a></div>;if(r.loading)return <Skel n={2}/>;if(r.error)return <div className="panel err">{r.error}</div>;
   if(!r.data.length)return <div className="panel empty"><h3>No orders yet</h3><a className="btn" href="#/shop">Start shopping</a></div>;
   return <div className="panel tbl"><h2>My orders</h2><table><thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody>{r.data.map(o=><tr key={o.id}><td><a href={'#/orders/'+o.id}><b>#{o.id}</b></a></td><td>{when(o.created_at)}</td><td>{o.items}</td><td>{money(o.total)}</td><td><span className={'st '+o.status}>{o.status}</span></td></tr>)}</tbody></table></div>;}
-function OrderDetail({id}){const{tok}=useApp(),r=useFetch('/orders/'+id,[id,tok]);
+function OrderDetail({id}){const{tok}=useApp(),r=useFetch('/orders/'+id,[id,tok],tok);
   if(!tok)return <div className="panel empty"><a className="btn" href="#/login">Log in</a></div>;if(r.loading)return <Skel n={2}/>;if(r.error)return <div className="panel empty"><h3>{r.error}</h3><a className="btn" href="#/orders">My orders</a></div>;
   const o=r.data,at=s=>{const h=o.history.find(x=>x.status===s);return h&&when(h.at)},idx=FLOW.indexOf(o.status);
   return <><div className="crumbs"><a href="#/orders">Orders</a> / #{o.id}</div><div className="panel"><div className="row"><h2>Order #{o.id}</h2><span className={'st '+o.status}>{o.status}</span></div>
@@ -190,7 +190,7 @@ function Auth(){const{onAuth,toast}=useApp(),[mode,setMode]=useState('login'),[f
 
 function Admin(){const{tok,toast}=useApp(),[tab,setTab]=useState('products'),[ver,setVer]=useState(0),bump=()=>setVer(v=>v+1);
   const blank={name:'',price:'',stock:'',category:'',description:''},[f,setF]=useState(blank),[edit,setEdit]=useState(null),[file,setFile]=useState(null),[page,setPage]=useState(1);
-  const pr=useFetch('/products?limit=10&page='+page,[page,ver]),od=useFetch('/orders',[ver,tab]);const set=k=>e=>setF({...f,[k]:e.target.value});
+  const pr=useFetch('/products?limit=10&page='+page,[page,ver]),od=useFetch('/orders',[ver,tab],tok);const set=k=>e=>setF({...f,[k]:e.target.value});
   const save=async()=>{const fd=new FormData();Object.entries(f).forEach(([k,v])=>fd.append(k,v));if(file)fd.append('image',file);
     try{await api(edit?'/products/'+edit:'/products',{method:edit?'PUT':'POST',body:fd},tok);toast(edit?'Product updated':'Product added');setF(blank);setEdit(null);setFile(null);bump()}catch(e){toast(e.message,true)}};
   const del=async p=>{if(!confirm('Delete '+p.name+'?'))return;try{await api('/products/'+p.id,{method:'DELETE'},tok);toast('Deleted');bump()}catch(e){toast(e.message,true)}};
@@ -242,7 +242,7 @@ function App(){
       {tok&&<a className={on('orders')} href="#/orders">Orders</a>}{admin&&<a className={on('admin')} href="#/admin">Admin</a>}<a className={on('monitor')} href="#/monitor">Monitor</a>
       {tok?<button onClick={out}>Log out ({sess.user.name})</button>:<a className={on('login')} href="#/login">Log in</a>}</nav></div></header>
     <main>{page}</main>
-    <footer><div><span><b style={{color:'#fff'}}>CloudKart</b>, a cloud computing project. Prices in INR. Checkout is a simulation.</span><span>Hosted on a load-balanced cloud deployment with object storage and monitoring.</span></div></footer>
+    <footer><div><span><b style={{color:'#fff'}}>CloudKart</b>, a cloud computing project. Prices in INR. Checkout is a simulation.</span><span>Hosted on Render (managed PostgreSQL) with Backblaze B2 object storage and a live health monitor.</span></div></footer>
     {tz&&<div className={'toast'+(tz.bad?' bad':'')} role="status">{tz.m}</div>}</Ctx.Provider>;}
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 </script></body></html>
