@@ -3,117 +3,246 @@
 <title>CloudKart</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f4;--ink:#13233a;--mut:#5d6b7d;--card:#fff;--line:#d5dbe3;--acc:#e8590c;--ok:#1b8a4b;--bad:#c92a2a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif}
-header{background:var(--ink);color:#fff;display:flex;gap:20px;align-items:center;padding:14px 24px;flex-wrap:wrap}
-header h1{margin:0;font-size:24px;font-weight:800;margin-right:auto}
-nav button,.btn{font:inherit;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600}
-nav button{background:transparent;color:#cfd8e3}nav button.on{background:#fff;color:var(--ink)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #4c9aff;outline-offset:2px}
-main{max-width:1050px;margin:24px auto;padding:0 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.card .pad{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.ph{height:150px;display:grid;place-items:center;font-size:54px;font-weight:800;color:#fff;background:linear-gradient(135deg,#13233a,#3b5b86)}
-.card img{height:150px;width:100%;object-fit:cover}
-.price{font-size:20px;font-weight:800}.mut{color:var(--mut);font-size:14px}
+:root{--bg:#f3f5f8;--ink:#13233a;--mut:#5d6b7d;--card:#fff;--line:#d9dfe7;--acc:#e8590c;--acc2:#c2410c;--ok:#1b8a4b;--bad:#c92a2a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.45}
+a{color:inherit;text-decoration:none}h1,h2,h3{margin:0 0 10px}
+header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:20}
+.nav{max-width:1200px;margin:auto;display:flex;gap:14px;align-items:center;padding:12px 16px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:800}.logo b{color:var(--acc)}
+.nav form{flex:1;min-width:200px;display:flex;gap:6px}.nav form input{margin:0}
+.links{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.links a,.links button{color:#cfd8e3;padding:8px 12px;border-radius:8px;font:inherit;background:none;border:0;cursor:pointer;font-weight:600}
+.links a:hover,.links button:hover,.links a.on{background:#243a5a;color:#fff}
+.badge{background:var(--acc);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
+.btn{font:inherit;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600;display:inline-block;text-align:center}
+.btn:hover{background:var(--acc2)}.btn:disabled{background:#aab4c0;cursor:not-allowed}.btn.sec{background:#e4e9ef;color:var(--ink)}.btn.sec:hover{background:#d3dae3}.btn.sm{padding:6px 10px;font-size:14px}.btn.red{background:var(--bad)}
+:focus-visible{outline:3px solid #4c9aff;outline-offset:2px}
+main{max-width:1200px;margin:22px auto;padding:0 16px;min-height:65vh}
+input,select,textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:4px 0 12px;background:#fff;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 8px 24px rgba(19,35,58,.12);transform:translateY(-2px)}
+.card .pad{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}.card .pad h3{font-size:17px;margin:0}
+.ph{height:170px;display:grid;place-items:center;font-size:54px;font-weight:800;color:#fff;background:linear-gradient(135deg,#13233a,#3b5b86)}
+.card img,.big img{height:170px;width:100%;object-fit:cover;display:block}
+.heart{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:#fffc;cursor:pointer;font-size:19px}
+.price{font-size:20px;font-weight:800}.mut{color:var(--mut);font-size:14px}.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:#e4e9ef;display:inline-block}
+.ok{color:var(--ok)}.warn{color:#b45309}.err{color:var(--bad)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
-input,textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:4px 0 12px}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:15px}
-.bar{height:14px;background:#e3e8ee;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .6s}
-.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
-.msg{padding:10px 14px;border-radius:8px;margin-bottom:14px;background:#fff3bf}.msg.err{background:#ffe3e3;color:var(--bad)}
-.row{display:flex;gap:12px;align-items:center;justify-content:space-between}.qty{width:64px;margin:0}
+.hero{background:linear-gradient(120deg,#13233a,#2c4a74);color:#fff;border-radius:18px;padding:56px 36px;margin-bottom:28px}
+.hero h1{font-size:clamp(30px,5vw,50px);font-weight:800;max-width:560px}.hero p{max-width:480px;color:#cfd8e3;font-size:18px}
+.cats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}.cats a{background:#fff;border:1px solid var(--line);padding:14px 22px;border-radius:12px;font-weight:700}.cats a:hover{border-color:var(--acc)}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 12px}
+.shop{display:grid;grid-template-columns:250px 1fr;gap:22px}
+.filters{align-self:start}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:#ffe8d9;color:var(--acc2);border:0;border-radius:16px;padding:4px 12px;font:inherit;font-size:14px;cursor:pointer}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar select{width:auto;margin:0}
+.fbtn{display:none}.pager{display:flex;gap:6px;justify-content:center;margin:22px 0;flex-wrap:wrap}.pager .on{background:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:middle}
+.tbl{overflow-x:auto}.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.big{border-radius:14px;overflow:hidden}.big img,.big .ph{height:min(420px,60vw)}
+.qty{display:inline-flex;align-items:center;gap:8px}.qty input{width:60px;margin:0;text-align:center}
+.crumbs{font-size:14px;color:var(--mut);margin-bottom:14px}.crumbs a:hover{text-decoration:underline}
+.sk{height:300px;border-radius:14px;background:linear-gradient(90deg,#e6eaf0 25%,#f3f5f8 50%,#e6eaf0 75%);background-size:200% 100%;animation:sh 1.3s infinite}@keyframes sh{to{background-position:-200% 0}}
+.empty{text-align:center;padding:50px 16px;color:var(--mut)}
+.toast{position:fixed;bottom:20px;right:20px;left:20px;max-width:380px;margin-left:auto;background:var(--ink);color:#fff;padding:13px 18px;border-radius:10px;z-index:50;box-shadow:0 6px 20px #0004}.toast.bad{background:var(--bad)}
+.steps{display:flex;margin:18px 0}.step{flex:1;text-align:center;font-size:13px;color:var(--mut);position:relative}
+.step i{display:block;width:26px;height:26px;border-radius:50%;background:#d3dae3;margin:0 auto 6px;line-height:26px;font-style:normal;color:#fff;font-weight:700}
+.step.done{color:var(--ink)}.step.done i{background:var(--ok)}.step.now i{outline:3px solid #b7e3c9}
+.st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:10px;background:#e4e9ef;text-transform:capitalize}.st.delivered{background:#d3f3df;color:var(--ok)}.st.cancelled{background:#ffe0e0;color:var(--bad)}
+.bar{height:14px;background:#e3e8ee;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .6s}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
+footer{background:var(--ink);color:#aab6c6;padding:30px 16px;margin-top:40px;font-size:14px}footer div{max-width:1200px;margin:auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:820px){.shop{grid-template-columns:1fr}.fbtn{display:inline-block}.filters{display:none}.filters.open{display:block}.detail{grid-template-columns:1fr}.hero{padding:36px 22px}}
 </style></head><body><div id="root"></div>
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
 <script type="text/babel">
-const {useState,useEffect,useCallback}=React;
+const {useState,useEffect,useRef,createContext,useContext}=React;
+const Ctx=createContext();const useApp=()=>useContext(Ctx);
 const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+const when=d=>new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
 async function api(path,opts={},tok){
-  const h={...(opts.headers||{})}; if(tok)h.Authorization='Bearer '+tok;
+  const h={...(opts.headers||{})};if(tok)h.Authorization='Bearer '+tok;
   if(opts.body&&!(opts.body instanceof FormData)){h['Content-Type']='application/json';opts.body=JSON.stringify(opts.body);}
-  const r=await fetch('/api'+path,{...opts,headers:h}); const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||'Request failed'); return d;
+  const r=await fetch('/api'+path,{...opts,headers:h});const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||'Request failed ('+r.status+')');return d;
 }
-function Shop({cart,setCart}){
-  const[items,setItems]=useState([]);
-  useEffect(()=>{api('/products').then(setItems)},[]);
-  const add=p=>setCart(c=>({...c,[p.id]:{p,qty:Math.min((c[p.id]?c[p.id].qty:0)+1,p.stock)}}));
-  return <div className="grid">{items.map(p=><div className="card" key={p.id}>
-    {p.image_key?<img src={'/api/img/'+p.image_key} alt={p.name}/>:<div className="ph">{p.name[0]}</div>}
-    <div className="pad"><b>{p.name}</b><span className="mut">{p.description}</span>
-    <span className="price">{money(p.price)}</span>
-    <span className="mut">{p.stock>0?p.stock+' in stock':'Out of stock'}</span>
-    <button className="btn" disabled={p.stock<1} onClick={()=>add(p)}>Add to cart</button></div></div>)}</div>;
-}
-function Cart({cart,setCart,tok,go,flash}){
-  const lines=Object.values(cart), total=lines.reduce((s,l)=>s+l.p.price*l.qty,0);
-  const order=async()=>{if(!tok){go('login');return}try{const o=await api('/orders',{method:'POST',body:{items:lines.map(l=>({id:l.p.id,qty:l.qty}))}},tok);
-    setCart({});flash('Order #'+o.id+' placed. Total '+money(o.total));go('orders');}catch(e){flash(e.message,true)}};
-  if(!lines.length)return <div className="panel">Your cart is empty. Add something from the shop.</div>;
-  return <div className="panel"><table><tbody>{lines.map(l=><tr key={l.p.id}><td>{l.p.name}</td>
-    <td><input className="qty" type="number" min="1" max={l.p.stock} value={l.qty} aria-label={'Quantity of '+l.p.name}
-      onChange={e=>setCart(c=>({...c,[l.p.id]:{...l,qty:Math.max(1,Math.min(l.p.stock,+e.target.value||1))}}))}/></td>
-    <td>{money(l.p.price*l.qty)}</td><td><button className="btn" onClick={()=>setCart(c=>{const n={...c};delete n[l.p.id];return n})}>Remove</button></td></tr>)}</tbody></table>
-    <div className="row" style={{marginTop:16}}><span className="price">Total {money(total)}</span>
-    <button className="btn" onClick={order}>{tok?'Place order':'Log in to order'}</button></div></div>;
-}
-function Orders({tok}){
-  const[o,setO]=useState([]); useEffect(()=>{api('/orders',{},tok).then(setO).catch(()=>{})},[tok]);
-  if(!o.length)return <div className="panel">No orders yet.</div>;
-  return <div className="panel"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody>
-    {o.map(x=><tr key={x.id}><td>#{x.id}</td><td>{x.customer}</td><td>{x.items}</td><td>{money(x.total)}</td><td>{x.status}</td></tr>)}</tbody></table></div>;
-}
-function Auth({onAuth,flash}){
-  const[mode,setMode]=useState('login'),[f,setF]=useState({name:'',email:'',password:''});
-  const set=k=>e=>setF({...f,[k]:e.target.value});
-  const submit=async()=>{try{onAuth(await api('/'+mode,{method:'POST',body:f}))}catch(e){flash(e.message,true)}};
-  return <div className="panel" style={{maxWidth:420}}><h2>{mode==='login'?'Log in':'Create account'}</h2>
-    {mode==='register'&&<label>Name<input value={f.name} onChange={set('name')}/></label>}
-    <label>Email<input type="email" value={f.email} onChange={set('email')}/></label>
-    <label>Password<input type="password" value={f.password} onChange={set('password')}/></label>
-    <div className="row"><button className="btn" onClick={submit}>{mode==='login'?'Log in':'Sign up'}</button>
-    <button className="btn" style={{background:'#5d6b7d'}} onClick={()=>setMode(mode==='login'?'register':'login')}>{mode==='login'?'New here? Sign up':'Have an account? Log in'}</button></div></div>;
-}
-function Admin({tok,flash}){
-  const[f,setF]=useState({name:'',price:'',stock:'',description:''}),[file,setFile]=useState(null);
-  const set=k=>e=>setF({...f,[k]:e.target.value});
+const qs=o=>{const p=new URLSearchParams();Object.entries(o).forEach(([k,v])=>{if(v!==''&&v!==false&&v!=null)p.set(k,v)});return p.toString()};
+const Thumb=({p})=>p.image_key?<img src={'/api/img/'+p.image_key} alt={p.name} loading="lazy"/>:<div className="ph">{p.name[0]}</div>;
+const Stock=({p})=>p.stock<1?<span className="err">Out of stock</span>:p.stock<=5?<span className="warn">Only {p.stock} left</span>:<span className="ok">In stock</span>;
+const Skel=({n=8})=><div className="grid">{Array.from({length:n},(_,i)=><div className="sk" key={i}/>)}</div>;
+
+function Card({p}){const{addToCart,wish,toggleWish}=useApp();const liked=wish.some(w=>w.id===p.id);
+  return <div className="card"><button className="heart" aria-label={liked?'Remove from wishlist':'Add to wishlist'} onClick={()=>toggleWish(p)}>{liked?'♥':'♡'}</button>
+    <a href={'#/product/'+p.id}><Thumb p={p}/></a>
+    <div className="pad"><span className="tag">{p.category}</span><a href={'#/product/'+p.id}><h3>{p.name}</h3></a>
+    <span className="price">{money(p.price)}</span><span className="mut"><Stock p={p}/></span>
+    <button className="btn" style={{marginTop:'auto'}} disabled={p.stock<1} onClick={()=>addToCart(p,1)}>Add to cart</button></div></div>;}
+function useFetch(path,deps){const[s,setS]=useState({loading:true});
+  useEffect(()=>{let on=true;setS(x=>({...x,loading:true,error:null}));api(path).then(d=>on&&setS({data:d,loading:false})).catch(e=>on&&setS({error:e.message,loading:false}));return()=>{on=false}},deps);return s;}
+
+function Home(){
+  const f=useFetch('/products?limit=8',[]),n=useFetch('/products?sort=newest&limit=4',[]),b=useFetch('/products?sort=popular&limit=4',[]);
+  const best=b.data?b.data.items.filter(p=>p.sold>0):[];
+  return <>
+    <div className="hero"><h1>Everyday essentials, delivered.</h1><p>Browse the CloudKart catalogue, save favourites and track every order. Built on a load-balanced cloud deployment.</p><a className="btn" href="#/shop">Shop now</a></div>
+    {f.data&&<div className="cats">{f.data.categories.map(c=><a key={c.category} href={'#/shop?category='+encodeURIComponent(c.category)}>{c.category} <span className="mut">({c.n})</span></a>)}</div>}
+    <div className="sec-h"><h2>Featured products</h2><a href="#/shop" className="mut">View all →</a></div>
+    {f.loading?<Skel n={4}/>:f.error?<div className="panel err">{f.error}</div>:<div className="grid">{f.data.items.slice(0,4).map(p=><Card key={p.id} p={p}/>)}</div>}
+    {best.length>0&&<><div className="sec-h"><h2>Best sellers</h2></div><div className="grid">{best.map(p=><Card key={p.id} p={p}/>)}</div></>}
+    <div className="sec-h"><h2>New arrivals</h2></div>
+    {n.loading?<Skel n={4}/>:n.data&&<div className="grid">{n.data.items.map(p=><Card key={p.id} p={p}/>)}</div>}
+    <div className="panel row" style={{marginTop:30,background:'#ffe8d9'}}><div><h3>Use code WELCOME10</h3><span className="mut">10% off orders of ₹500 or more. Apply it in your cart.</span></div><a className="btn" href="#/shop">Start shopping</a></div>
+  </>;}
+
+function Shop({params}){
+  const init={search:params.get('search')||'',category:params.get('category')||'',minPrice:'',maxPrice:'',inStock:false,sort:'',page:1};
+  const[f,setF]=useState(init),[d,setD]=useState({search:init.search,minPrice:'',maxPrice:''}),[open,setOpen]=useState(false);
+  const[res,setRes]=useState({loading:true}),seq=useRef(0);
+  useEffect(()=>{const t=setTimeout(()=>setF(x=>({...x,...d,page:1})),400);return()=>clearTimeout(t)},[d]);
+  useEffect(()=>{const id=++seq.current;setRes(r=>({...r,loading:true}));
+    api('/products?'+qs({...f,limit:12})).then(data=>id===seq.current&&setRes({data,loading:false})).catch(e=>id===seq.current&&setRes({error:e.message,loading:false}))},[f]);
+  const up=(k,v)=>setF(x=>({...x,[k]:v,page:1})), reset=()=>{setD({search:'',minPrice:'',maxPrice:''});setF({...init,search:'',category:''})};
+  const chips=[f.search&&['Search: '+f.search,()=>setD(x=>({...x,search:''}))],f.category&&['Category: '+f.category,()=>up('category','')],f.minPrice&&['Min ₹'+f.minPrice,()=>setD(x=>({...x,minPrice:''}))],f.maxPrice&&['Max ₹'+f.maxPrice,()=>setD(x=>({...x,maxPrice:''}))],f.inStock&&['In stock only',()=>up('inStock',false)]].filter(Boolean);
+  const D=res.data,pages=D?D.pages:1,list=[];for(let i=1;i<=pages;i++)if(i===1||i===pages||Math.abs(i-f.page)<=1)list.push(i);
+  return <div className="shop">
+    <aside className={'filters panel'+(open?' open':'')}><h3>Filters</h3>
+      <label>Search<input value={d.search} onChange={e=>setD({...d,search:e.target.value})} placeholder="Name or description"/></label>
+      <label>Category<select value={f.category} onChange={e=>up('category',e.target.value)}><option value="">All categories</option>{D&&D.categories.map(c=><option key={c.category} value={c.category}>{c.category} ({c.n})</option>)}</select></label>
+      <label>Min price (₹)<input type="number" min="0" value={d.minPrice} onChange={e=>setD({...d,minPrice:e.target.value})}/></label>
+      <label>Max price (₹)<input type="number" min="0" value={d.maxPrice} onChange={e=>setD({...d,maxPrice:e.target.value})}/></label>
+      <label><input type="checkbox" style={{width:'auto',marginRight:8}} checked={f.inStock} onChange={e=>up('inStock',e.target.checked)}/>In stock only</label>
+      <button className="btn sec" style={{width:'100%'}} onClick={reset}>Reset filters</button></aside>
+    <section><div className="toolbar"><div><button className="btn sec fbtn" onClick={()=>setOpen(!open)}>{open?'Hide filters':'Filters'}</button> <span className="mut">{D?D.total+' product'+(D.total===1?'':'s'):''}</span></div>
+      <label className="mut">Sort by <select value={f.sort} onChange={e=>up('sort',e.target.value)}><option value="">Recommended</option><option value="price_asc">Price: Low to High</option><option value="price_desc">Price: High to Low</option><option value="newest">Newest first</option><option value="popular">Most popular</option></select></label></div>
+      {chips.length>0&&<div className="chips">{chips.map(([t,fn])=><button className="chip" key={t} onClick={fn}>{t} ✕</button>)}</div>}
+      {res.error?<div className="panel err">{res.error}</div>:!D?<Skel/>:D.items.length===0?<div className="panel empty"><h3>No products found</h3><p>Try a different search or remove some filters.</p><button className="btn" onClick={reset}>Clear search and filters</button></div>
+      :<div style={{opacity:res.loading?.55:1}} className="grid">{D.items.map(p=><Card key={p.id} p={p}/>)}</div>}
+      {D&&pages>1&&<div className="pager"><button className="btn sec sm" disabled={f.page<=1} onClick={()=>setF({...f,page:f.page-1})}>Previous</button>
+        {list.map((n,i)=><React.Fragment key={n}>{i>0&&n-list[i-1]>1&&<span>…</span>}<button className={'btn sec sm'+(n===f.page?' on':'')} onClick={()=>setF({...f,page:n})}>{n}</button></React.Fragment>)}
+        <button className="btn sec sm" disabled={f.page>=pages} onClick={()=>setF({...f,page:f.page+1})}>Next</button></div>}
+    </section></div>;}
+
+function Product({id}){
+  const{addToCart,wish,toggleWish}=useApp(),[qty,setQty]=useState(1),r=useFetch('/products/'+id,[id]);
+  if(r.loading)return <Skel n={2}/>;if(r.error)return <div className="panel empty"><h3>{r.error}</h3><a className="btn" href="#/shop">Back to shop</a></div>;
+  const{product:p,related}=r.data,liked=wish.some(w=>w.id===p.id);
+  return <><div className="crumbs"><a href="#/">Home</a> / <a href="#/shop">Shop</a> / <a href={'#/shop?category='+encodeURIComponent(p.category)}>{p.category}</a> / {p.name}</div>
+    <div className="detail panel"><div className="big"><Thumb p={p}/></div><div>
+      <span className="tag">{p.category}</span><h1>{p.name}</h1><div className="price" style={{fontSize:30}}>{money(p.price)}</div>
+      <p><Stock p={p}/>{p.sold>0&&<span className="mut"> · {p.sold} sold</span>}</p><p>{p.description||'No description provided.'}</p>
+      <div className="qty"><button className="btn sec sm" aria-label="Decrease" onClick={()=>setQty(Math.max(1,qty-1))}>−</button><input type="number" aria-label="Quantity" value={qty} min="1" max={p.stock} onChange={e=>setQty(Math.max(1,Math.min(p.stock||1,+e.target.value||1)))}/><button className="btn sec sm" aria-label="Increase" onClick={()=>setQty(Math.min(p.stock||1,qty+1))}>+</button></div>
+      <div style={{display:'flex',gap:10,marginTop:16,flexWrap:'wrap'}}><button className="btn" disabled={p.stock<1} onClick={()=>addToCart(p,qty)}>Add to cart</button>
+      <button className="btn sec" onClick={()=>toggleWish(p)}>{liked?'♥ In wishlist':'♡ Add to wishlist'}</button></div></div></div>
+    {related.length>0&&<><h2>Related products</h2><div className="grid">{related.map(x=><Card key={x.id} p={x}/>)}</div></>}</>;}
+
+function Wishlist(){const{wish,tok,addToCart,toggleWish}=useApp();
+  if(!tok)return <div className="panel empty"><h3>Log in to see your wishlist</h3><a className="btn" href="#/login">Log in</a></div>;
+  if(!wish.length)return <div className="panel empty"><h3>Your wishlist is empty</h3><p>Tap the heart on any product to save it.</p><a className="btn" href="#/shop">Browse products</a></div>;
+  return <><h1>My wishlist</h1><div className="grid">{wish.map(p=><div className="card" key={p.id}><a href={'#/product/'+p.id}><Thumb p={p}/></a><div className="pad"><h3>{p.name}</h3><span className="price">{money(p.price)}</span><Stock p={p}/>
+    <button className="btn" disabled={p.stock<1} onClick={()=>addToCart(p,1)}>Add to cart</button><button className="btn sec" onClick={()=>toggleWish(p)}>Remove</button></div></div>)}</div></>;}
+
+function Cart(){
+  const{cart,setCart,tok,toast}=useApp(),lines=Object.values(cart),sub=lines.reduce((s,l)=>s+l.p.price*l.qty,0);
+  const[code,setCode]=useState(''),[cp,setCp]=useState(null),[addr,setAddr]=useState(''),[confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false);
+  const items=lines.map(l=>({id:l.p.id,qty:l.qty}));
+  useEffect(()=>{setCp(null)},[sub]);
+  const setQ=(l,q)=>setCart(c=>({...c,[l.p.id]:{...l,qty:Math.max(1,Math.min(l.p.stock,q))}}));
+  const apply=async()=>{if(!tok)return toast('Log in to apply a coupon',true);try{setCp(await api('/coupons/validate',{method:'POST',body:{code,items}},tok));toast('Coupon applied')}catch(e){setCp(null);toast(e.message,true)}};
+  const place=async()=>{setBusy(true);try{const o=await api('/orders',{method:'POST',body:{items,coupon:cp&&cp.code,address:addr}},tok);setCart({});toast('Order #'+o.id+' placed');location.hash='#/orders/'+o.id}catch(e){toast(e.message,true);setConfirm(false)}setBusy(false)};
+  if(!lines.length)return <div className="panel empty"><h2>Your cart is empty</h2><a className="btn" href="#/shop">Continue shopping</a></div>;
+  const total=sub-(cp?cp.discount:0);
+  return <div className="detail" style={{alignItems:'start'}}><div className="panel tbl"><h2>Shopping cart</h2><table><tbody>{lines.map(l=><tr key={l.p.id}><td><a href={'#/product/'+l.p.id}><b>{l.p.name}</b></a><div className="mut">{money(l.p.price)} each</div></td>
+    <td><span className="qty"><button className="btn sec sm" aria-label="Decrease" onClick={()=>setQ(l,l.qty-1)}>−</button><b>{l.qty}</b><button className="btn sec sm" aria-label="Increase" onClick={()=>setQ(l,l.qty+1)}>+</button></span></td>
+    <td><b>{money(l.p.price*l.qty)}</b></td><td><button className="btn sec sm" onClick={()=>setCart(c=>{const n={...c};delete n[l.p.id];return n})}>Remove</button></td></tr>)}</tbody></table><a className="btn sec" style={{marginTop:14}} href="#/shop">Continue shopping</a></div>
+    <div className="panel"><h2>Order summary</h2>
+      <div className="row"><span>Subtotal</span><b>{money(sub)}</b></div>
+      {cp&&<div className="row ok"><span>Coupon {cp.code}</span><b>−{money(cp.discount)}</b></div>}
+      <div className="row" style={{fontSize:20,margin:'8px 0 14px'}}><b>Total</b><b>{money(total)}</b></div>
+      <div style={{display:'flex',gap:8}}><input placeholder="Coupon code" aria-label="Coupon code" value={code} onChange={e=>setCode(e.target.value)} style={{margin:0}}/><button className="btn sec" onClick={apply}>Apply</button></div>
+      <label style={{display:'block',marginTop:14}}>Delivery address<textarea rows="3" value={addr} onChange={e=>setAddr(e.target.value)} placeholder="House no, street, city, PIN"/></label>
+      <p className="mut">Payment: Cash on Delivery (simulated, no real payment is taken). Final prices and stock are re-checked by the server.</p>
+      {!tok?<a className="btn" style={{width:'100%'}} href="#/login">Log in to checkout</a>:!confirm?<button className="btn" style={{width:'100%'}} onClick={()=>addr.trim().length<8?toast('Enter a delivery address first',true):setConfirm(true)}>Checkout</button>
+      :<div className="panel" style={{background:'#fff7ed'}}><b>Confirm your order of {money(total)}?</b><div style={{display:'flex',gap:8,marginTop:10}}><button className="btn" disabled={busy} onClick={place}>{busy?'Placing…':'Yes, place order'}</button><button className="btn sec" onClick={()=>setConfirm(false)}>Back</button></div></div>}
+    </div></div>;}
+
+const FLOW=['placed','processing','shipped','delivered'];
+function Orders(){const{tok}=useApp(),r=useFetch('/orders',[tok]);
+  if(!tok)return <div className="panel empty"><a className="btn" href="#/login">Log in to see your orders</a></div>;if(r.loading)return <Skel n={2}/>;if(r.error)return <div className="panel err">{r.error}</div>;
+  if(!r.data.length)return <div className="panel empty"><h3>No orders yet</h3><a className="btn" href="#/shop">Start shopping</a></div>;
+  return <div className="panel tbl"><h2>My orders</h2><table><thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody>{r.data.map(o=><tr key={o.id}><td><a href={'#/orders/'+o.id}><b>#{o.id}</b></a></td><td>{when(o.created_at)}</td><td>{o.items}</td><td>{money(o.total)}</td><td><span className={'st '+o.status}>{o.status}</span></td></tr>)}</tbody></table></div>;}
+function OrderDetail({id}){const{tok}=useApp(),r=useFetch('/orders/'+id,[id,tok]);
+  if(!tok)return <div className="panel empty"><a className="btn" href="#/login">Log in</a></div>;if(r.loading)return <Skel n={2}/>;if(r.error)return <div className="panel empty"><h3>{r.error}</h3><a className="btn" href="#/orders">My orders</a></div>;
+  const o=r.data,at=s=>{const h=o.history.find(x=>x.status===s);return h&&when(h.at)},idx=FLOW.indexOf(o.status);
+  return <><div className="crumbs"><a href="#/orders">Orders</a> / #{o.id}</div><div className="panel"><div className="row"><h2>Order #{o.id}</h2><span className={'st '+o.status}>{o.status}</span></div>
+    {o.status==='cancelled'?<p className="err"><b>This order was cancelled</b> on {at('cancelled')}.</p>:<div className="steps">{FLOW.map((s,i)=><div key={s} className={'step'+(i<=idx?' done':'')+(i===idx?' now':'')}><i>{i<=idx?'✓':i+1}</i><div style={{textTransform:'capitalize'}}>{s}</div><div>{at(s)||''}</div></div>)}</div>}
+    <div className="tbl"><table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead><tbody>{o.items.map(i=><tr key={i.id}><td><a href={'#/product/'+i.id}>{i.name}</a></td><td>{i.qty}</td><td>{money(i.price)}</td><td>{money(i.price*i.qty)}</td></tr>)}</tbody></table></div>
+    <p className="mut">Subtotal {money(o.subtotal||o.total)}{o.coupon_code&&<> · Coupon {o.coupon_code} −{money(o.discount)}</>}</p><h3>Total {money(o.total)}</h3>
+    {o.address&&<p className="mut">Delivering to: {o.address}</p>}</div></>;}
+
+function Auth(){const{onAuth,toast}=useApp(),[mode,setMode]=useState('login'),[f,setF]=useState({name:'',email:'',password:''}),set=k=>e=>setF({...f,[k]:e.target.value});
+  const go=async()=>{try{onAuth(await api('/'+mode,{method:'POST',body:f}))}catch(e){toast(e.message,true)}};
+  return <div className="panel" style={{maxWidth:420,margin:'auto'}}><h2>{mode==='login'?'Log in':'Create account'}</h2>
+    {mode==='register'&&<label>Name<input value={f.name} onChange={set('name')}/></label>}<label>Email<input type="email" value={f.email} onChange={set('email')}/></label>
+    <label>Password<input type="password" value={f.password} onChange={set('password')} onKeyDown={e=>e.key==='Enter'&&go()}/></label>
+    <div className="row"><button className="btn" onClick={go}>{mode==='login'?'Log in':'Sign up'}</button><button className="btn sec" onClick={()=>setMode(mode==='login'?'register':'login')}>{mode==='login'?'New here? Sign up':'Have an account? Log in'}</button></div></div>;}
+
+function Admin(){const{tok,toast}=useApp(),[tab,setTab]=useState('products'),[ver,setVer]=useState(0),bump=()=>setVer(v=>v+1);
+  const blank={name:'',price:'',stock:'',category:'',description:''},[f,setF]=useState(blank),[edit,setEdit]=useState(null),[file,setFile]=useState(null),[page,setPage]=useState(1);
+  const pr=useFetch('/products?limit=10&page='+page,[page,ver]),od=useFetch('/orders',[ver,tab]);const set=k=>e=>setF({...f,[k]:e.target.value});
   const save=async()=>{const fd=new FormData();Object.entries(f).forEach(([k,v])=>fd.append(k,v));if(file)fd.append('image',file);
-    try{await api('/products',{method:'POST',body:fd},tok);flash('Product added.');setF({name:'',price:'',stock:'',description:''});setFile(null)}catch(e){flash(e.message,true)}};
-  return <div className="panel" style={{maxWidth:520}}><h2>Add a product</h2>
-    <label>Name<input value={f.name} onChange={set('name')}/></label><label>Price (₹)<input type="number" value={f.price} onChange={set('price')}/></label>
-    <label>Stock<input type="number" value={f.stock} onChange={set('stock')}/></label><label>Description<textarea value={f.description} onChange={set('description')}/></label>
-    <label>Product image<input type="file" accept="image/*" onChange={e=>setFile(e.target.files[0])}/></label>
-    <button className="btn" onClick={save}>Save product</button></div>;
-}
-function Monitor(){
-  const[m,setM]=useState(null),[h,setH]=useState(null);
+    try{await api(edit?'/products/'+edit:'/products',{method:edit?'PUT':'POST',body:fd},tok);toast(edit?'Product updated':'Product added');setF(blank);setEdit(null);setFile(null);bump()}catch(e){toast(e.message,true)}};
+  const del=async p=>{if(!confirm('Delete '+p.name+'?'))return;try{await api('/products/'+p.id,{method:'DELETE'},tok);toast('Deleted');bump()}catch(e){toast(e.message,true)}};
+  const NEXT={placed:['processing','cancelled'],processing:['shipped','cancelled'],shipped:['delivered'],delivered:[],cancelled:[]};
+  const setSt=async(o,s)=>{try{await api('/orders/'+o.id+'/status',{method:'PATCH',body:{status:s}},tok);toast('Order #'+o.id+' is now '+s);bump()}catch(e){toast(e.message,true)}};
+  return <><h1>Admin dashboard</h1><div style={{display:'flex',gap:8,marginBottom:14}}><button className={'btn'+(tab==='products'?'':' sec')} onClick={()=>setTab('products')}>Products and inventory</button><button className={'btn'+(tab==='orders'?'':' sec')} onClick={()=>setTab('orders')}>Orders</button></div>
+  {tab==='products'?<div className="detail" style={{alignItems:'start'}}><div className="panel"><h3>{edit?'Edit product #'+edit:'Add a product'}</h3>
+    <label>Name<input value={f.name} onChange={set('name')}/></label><label>Category<input value={f.category} onChange={set('category')} placeholder="e.g. Electronics"/></label>
+    <label>Price (₹)<input type="number" min="1" value={f.price} onChange={set('price')}/></label><label>Stock<input type="number" min="0" value={f.stock} onChange={set('stock')}/></label>
+    <label>Description<textarea value={f.description} onChange={set('description')}/></label><label>Image (png, jpg, webp, gif, max 5 MB)<input type="file" accept="image/*" onChange={e=>setFile(e.target.files[0])}/></label>
+    <button className="btn" onClick={save}>{edit?'Save changes':'Add product'}</button>{edit&&<button className="btn sec" style={{marginLeft:8}} onClick={()=>{setEdit(null);setF(blank)}}>Cancel</button>}</div>
+    <div className="panel tbl"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>{pr.data&&pr.data.items.map(p=><tr key={p.id}><td>{p.name}<div className="mut">{p.category}</div></td><td>{money(p.price)}</td><td>{p.stock}</td>
+      <td><button className="btn sec sm" onClick={()=>{setEdit(p.id);setF({name:p.name,price:p.price,stock:p.stock,category:p.category,description:p.description||''});scrollTo(0,0)}}>Edit</button> <button className="btn red sm" onClick={()=>del(p)}>Delete</button></td></tr>)}</tbody></table>
+      {pr.data&&<div className="pager"><button className="btn sec sm" disabled={page<=1} onClick={()=>setPage(page-1)}>Previous</button><span>Page {page} of {pr.data.pages}</span><button className="btn sec sm" disabled={page>=pr.data.pages} onClick={()=>setPage(page+1)}>Next</button></div>}</div></div>
+  :<div className="panel tbl"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Update</th></tr></thead><tbody>{od.data&&od.data.map(o=><tr key={o.id}><td><a href={'#/orders/'+o.id}>#{o.id}</a></td><td>{o.customer}</td><td>{o.items}</td><td>{money(o.total)}</td><td><span className={'st '+o.status}>{o.status}</span></td>
+    <td>{NEXT[o.status].map(s=><button key={s} className={'btn sm '+(s==='cancelled'?'red':'sec')} style={{marginRight:6,textTransform:'capitalize'}} onClick={()=>setSt(o,s)}>{s==='cancelled'?'Cancel':'Mark '+s}</button>)}</td></tr>)}</tbody></table></div>}</>;}
+
+function Monitor(){const[m,setM]=useState(null),[h,setH]=useState(null);
   useEffect(()=>{const t=()=>{api('/metrics').then(setM).catch(()=>{});fetch('/api/health').then(r=>r.json()).then(setH).catch(()=>setH({api:false}))};t();const i=setInterval(t,3000);return()=>clearInterval(i)},[]);
   const Bar=({l,v,s})=><div style={{marginBottom:16}}><div className="row"><b>{l}</b><span>{v}%{s?' · '+s:''}</span></div><div className="bar"><i style={{width:v+'%'}}/></div></div>;
   const Dot=({ok,l})=><span style={{marginRight:22}}><span className="dot" style={{background:ok?'var(--ok)':'var(--bad)'}}/>{l}</span>;
-  return <div className="panel" style={{maxWidth:620}}><h2>Cloud monitor</h2>
+  return <div className="panel" style={{maxWidth:640}}><h2>Application monitor</h2><p className="mut">Live metrics read by this app from the server it is running on. Cloud-provider metrics (VM, load balancer, alarms) are in the OCI Console under Observability and Management, Monitoring.</p>
     {h&&<p><Dot ok={h.api} l="API server"/><Dot ok={h.database} l="Database"/><Dot ok={h.storage} l="Object storage"/></p>}
     {m?<><Bar l="CPU load" v={m.cpuPercent} s={m.cpus+' cores'}/><Bar l="Memory" v={m.memPercent} s={m.memUsedMB+' / '+m.memTotalMB+' MB'}/>
-    <p className="mut">Host {m.host} · up {m.uptimeMin} min · {m.requests} API requests · refreshes every 3 s</p></>:<p>Loading…</p>}</div>;
-}
+    <p className="mut">Host <b>{m.host}</b> · up {m.uptimeMin} min · {m.requests} API requests · refreshes every 3 s</p></>:<p>Loading…</p>}</div>;}
+
 function App(){
-  const[tab,setTab]=useState('shop'),[cart,setCart]=useState({}),[msg,setMsg]=useState(null);
+  const[route,setRoute]=useState(location.hash.slice(1)||'/'),[cart,setCartS]=useState(()=>{try{return JSON.parse(localStorage.getItem('cart'))||{}}catch{return{}}}),[wish,setWish]=useState([]),[tz,setTz]=useState(null),[q,setQ]=useState('');
   const[sess,setSess]=useState(()=>{try{return JSON.parse(localStorage.getItem('sess'))}catch{return null}});
-  const flash=(t,err)=>{setMsg({t,err});setTimeout(()=>setMsg(null),5000)};
-  const onAuth=s=>{localStorage.setItem('sess',JSON.stringify(s));setSess(s);setTab('shop');flash('Welcome, '+s.user.name)};
-  const out=()=>{localStorage.removeItem('sess');setSess(null);setTab('shop')};
-  const tok=sess&&sess.token, admin=sess&&sess.user.role==='admin', n=Object.values(cart).reduce((s,l)=>s+l.qty,0);
-  const T=(k,l)=><button className={tab===k?'on':''} onClick={()=>setTab(k)}>{l}</button>;
-  return <><header><h1>CloudKart</h1><nav style={{display:'flex',gap:6,flexWrap:'wrap'}}>
-    {T('shop','Shop')}{T('cart','Cart ('+n+')')}{tok&&T('orders',admin?'All orders':'My orders')}{admin&&T('admin','Add product')}{T('monitor','Monitor')}
-    {tok?<button onClick={out}>Log out ({sess.user.name})</button>:T('login','Log in')}</nav></header>
-  <main>{msg&&<div className={'msg'+(msg.err?' err':'')} role="status">{msg.t}</div>}
-    {tab==='shop'&&<Shop cart={cart} setCart={setCart}/>}
-    {tab==='cart'&&<Cart cart={cart} setCart={setCart} tok={tok} go={setTab} flash={flash}/>}
-    {tab==='orders'&&<Orders tok={tok}/>}{tab==='admin'&&admin&&<Admin tok={tok} flash={flash}/>}
-    {tab==='monitor'&&<Monitor/>}{tab==='login'&&<Auth onAuth={onAuth} flash={flash}/>}</main></>;
-}
+  useEffect(()=>{const f=()=>{setRoute(location.hash.slice(1)||'/');scrollTo(0,0)};addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
+  const tok=sess&&sess.token,admin=sess&&sess.user.role==='admin';
+  const toast=(m,bad)=>{setTz({m,bad});clearTimeout(window.__t);window.__t=setTimeout(()=>setTz(null),4000)};
+  const setCart=u=>setCartS(c=>{const n=typeof u==='function'?u(c):u;try{localStorage.setItem('cart',JSON.stringify(n))}catch{}return n});
+  useEffect(()=>{if(tok)api('/wishlist',{},tok).then(setWish).catch(()=>{});else setWish([])},[tok]);
+  const addToCart=(p,qty)=>{setCart(c=>{const cur=c[p.id]?c[p.id].qty:0;return{...c,[p.id]:{p,qty:Math.min(cur+qty,p.stock)}}});toast(p.name+' added to cart')};
+  const toggleWish=async p=>{if(!tok){toast('Log in to use your wishlist',true);location.hash='#/login';return}
+    const has=wish.some(w=>w.id===p.id);try{await api('/wishlist/'+p.id,{method:has?'DELETE':'POST'},tok);setWish(w=>has?w.filter(x=>x.id!==p.id):[p,...w])}catch(e){toast(e.message,true)}};
+  const onAuth=s=>{localStorage.setItem('sess',JSON.stringify(s));setSess(s);toast('Welcome, '+s.user.name);location.hash='#/'};
+  const out=()=>{localStorage.removeItem('sess');setSess(null);location.hash='#/'};
+  const[path,query]=route.split('?'),seg=path.split('/').filter(Boolean),params=new URLSearchParams(query||''),n=Object.values(cart).reduce((s,l)=>s+l.qty,0),on=k=>seg[0]===k?'on':'';
+  let page;const k=seg[0]||'';
+  if(k==='shop')page=<Shop key={route} params={params}/>;else if(k==='product')page=<Product id={seg[1]}/>;else if(k==='wishlist')page=<Wishlist/>;else if(k==='cart')page=<Cart/>;
+  else if(k==='orders')page=seg[1]?<OrderDetail id={seg[1]}/>:<Orders/>;else if(k==='admin')page=admin?<Admin/>:<div className="panel empty"><h3>Admins only</h3></div>;
+  else if(k==='monitor')page=<Monitor/>;else if(k==='login')page=<Auth/>;else page=<Home/>;
+  return <Ctx.Provider value={{cart,setCart,addToCart,wish,toggleWish,tok,toast,onAuth}}>
+    <header><div className="nav"><a href="#/" className="logo">Cloud<b>Kart</b></a>
+      <form onSubmit={e=>{e.preventDefault();location.hash='#/shop?search='+encodeURIComponent(q);setQ('')}} role="search"><input aria-label="Search products" placeholder="Search products" value={q} onChange={e=>setQ(e.target.value)}/><button className="btn">Search</button></form>
+      <nav className="links"><a className={on('shop')} href="#/shop">Shop</a><a className={on('wishlist')} href="#/wishlist">♥ Wishlist{wish.length>0&&<span className="badge">{wish.length}</span>}</a><a className={on('cart')} href="#/cart">Cart{n>0&&<span className="badge">{n}</span>}</a>
+      {tok&&<a className={on('orders')} href="#/orders">Orders</a>}{admin&&<a className={on('admin')} href="#/admin">Admin</a>}<a className={on('monitor')} href="#/monitor">Monitor</a>
+      {tok?<button onClick={out}>Log out ({sess.user.name})</button>:<a className={on('login')} href="#/login">Log in</a>}</nav></div></header>
+    <main>{page}</main>
+    <footer><div><span><b style={{color:'#fff'}}>CloudKart</b>, a cloud computing project. Prices in INR. Checkout is a simulation.</span><span>Hosted on a load-balanced cloud deployment with object storage and monitoring.</span></div></footer>
+    {tz&&<div className={'toast'+(tz.bad?' bad':'')} role="status">{tz.m}</div>}</Ctx.Provider>;}
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 </script></body></html>
