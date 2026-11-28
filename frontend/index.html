@@ -208,6 +208,17 @@ function Admin(){const{tok,toast}=useApp(),[tab,setTab]=useState('products'),[ve
   :<div className="panel tbl"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Update</th></tr></thead><tbody>{od.data&&od.data.map(o=><tr key={o.id}><td><a href={'#/orders/'+o.id}>#{o.id}</a></td><td>{o.customer}</td><td>{o.items}</td><td>{money(o.total)}</td><td><span className={'st '+o.status}>{o.status}</span></td>
     <td>{NEXT[o.status].map(s=><button key={s} className={'btn sm '+(s==='cancelled'?'red':'sec')} style={{marginRight:6,textTransform:'capitalize'}} onClick={()=>setSt(o,s)}>{s==='cancelled'?'Cancel':'Mark '+s}</button>)}</td></tr>)}</tbody></table></div>}</>;}
 
+function DbViewer(){const{tok}=useApp(),[tabs,setTabs]=useState(null),[cur,setCur]=useState('users'),[d,setD]=useState(null),[err,setErr]=useState(null);
+  useEffect(()=>{api('/admin/db',{},tok).then(x=>setTabs(x.tables)).catch(e=>setErr(e.message))},[tok]);
+  useEffect(()=>{setD(null);api('/admin/db/'+cur,{},tok).then(setD).catch(e=>setErr(e.message))},[cur,tok]);
+  const cell=v=>v===null||v===undefined?<span className="mut">NULL</span>:typeof v==='object'?JSON.stringify(v):String(v);
+  return <><h1>Database viewer</h1><p className="mut">Read-only view of the live PostgreSQL database behind this app. Admin only. Shows the first 50 rows of each table. Password hashes are never sent to the browser.</p>
+  {err&&<div className="panel err">{err}</div>}
+  {tabs&&<div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:14}}>{tabs.map(t=><button key={t.table} className={'btn sm'+(cur===t.table?'':' sec')} onClick={()=>setCur(t.table)}>{t.table} ({t.rows})</button>)}</div>}
+  {d?<div className="panel tbl"><p className="mut">Table <b>{d.table}</b>: {d.total} rows, showing {d.shown}.{d.hidden.length?' Hidden columns: '+d.hidden.join(', ')+'.':''}</p>
+    <table><thead><tr>{d.columns.map(c=><th key={c.column_name}>{c.column_name}<br/><span className="mut" style={{fontWeight:400}}>{c.data_type}</span></th>)}</tr></thead>
+    <tbody>{d.rows.map((r,i)=><tr key={i}>{d.columns.map(c=><td key={c.column_name}>{cell(r[c.column_name])}</td>)}</tr>)}</tbody></table></div>:!err&&<p>Loading…</p>}</>;}
+
 function Monitor(){const[m,setM]=useState(null),[h,setH]=useState(null);
   useEffect(()=>{const t=()=>{api('/metrics').then(setM).catch(()=>{});fetch('/api/health').then(r=>r.json()).then(setH).catch(()=>setH({api:false}))};t();const i=setInterval(t,3000);return()=>clearInterval(i)},[]);
   const Bar=({l,v,s})=><div style={{marginBottom:16}}><div className="row"><b>{l}</b><span>{v}%{s?' · '+s:''}</span></div><div className="bar"><i style={{width:v+'%'}}/></div></div>;
@@ -234,12 +245,12 @@ function App(){
   let page;const k=seg[0]||'';
   if(k==='shop')page=<Shop key={route} params={params}/>;else if(k==='product')page=<Product id={seg[1]}/>;else if(k==='wishlist')page=<Wishlist/>;else if(k==='cart')page=<Cart/>;
   else if(k==='orders')page=seg[1]?<OrderDetail id={seg[1]}/>:<Orders/>;else if(k==='admin')page=admin?<Admin/>:<div className="panel empty"><h3>Admins only</h3></div>;
-  else if(k==='monitor')page=<Monitor/>;else if(k==='login')page=<Auth/>;else page=<Home/>;
+  else if(k==='database')page=admin?<DbViewer/>:<div className="panel empty"><h3>Admins only</h3></div>;else if(k==='monitor')page=<Monitor/>;else if(k==='login')page=<Auth/>;else page=<Home/>;
   return <Ctx.Provider value={{cart,setCart,addToCart,wish,toggleWish,tok,toast,onAuth}}>
     <header><div className="nav"><a href="#/" className="logo">Cloud<b>Kart</b></a>
       <form onSubmit={e=>{e.preventDefault();location.hash='#/shop?search='+encodeURIComponent(q);setQ('')}} role="search"><input aria-label="Search products" placeholder="Search products" value={q} onChange={e=>setQ(e.target.value)}/><button className="btn">Search</button></form>
       <nav className="links"><a className={on('shop')} href="#/shop">Shop</a><a className={on('wishlist')} href="#/wishlist">♥ Wishlist{wish.length>0&&<span className="badge">{wish.length}</span>}</a><a className={on('cart')} href="#/cart">Cart{n>0&&<span className="badge">{n}</span>}</a>
-      {tok&&<a className={on('orders')} href="#/orders">Orders</a>}{admin&&<a className={on('admin')} href="#/admin">Admin</a>}<a className={on('monitor')} href="#/monitor">Monitor</a>
+      {tok&&<a className={on('orders')} href="#/orders">Orders</a>}{admin&&<a className={on('admin')} href="#/admin">Admin</a>}{admin&&<a className={on('database')} href="#/database">Database</a>}<a className={on('monitor')} href="#/monitor">Monitor</a>
       {tok?<button onClick={out}>Log out ({sess.user.name})</button>:<a className={on('login')} href="#/login">Log in</a>}</nav></div></header>
     <main>{page}</main>
     <footer><div><span><b style={{color:'#fff'}}>CloudKart</b>, a cloud computing project. Prices in INR. Checkout is a simulation.</span><span>Hosted on Render (managed PostgreSQL) with Backblaze B2 object storage and a live health monitor.</span></div></footer>

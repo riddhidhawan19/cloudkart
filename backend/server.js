@@ -105,6 +105,21 @@ app.patch('/api/orders/:id/status',auth('admin'),wrap(async(q,r)=>{const next=q.
 app.get('/api/health',wrap(async(q,r)=>{let db=false,storage=s3?false:'off';
   try{await pool.query('SELECT 1');db=true}catch{} if(s3){try{await s3.send(new HeadBucketCommand({Bucket:BUCKET}));storage=true}catch{}}
   r.status(db&&storage?200:503).json({api:true,database:db,storage});}));
+// Read-only database viewer (admin only). Fixed table whitelist, no user SQL, secrets never selected.
+const DB_TABLES=['users','products','orders','order_items','order_status_history','wishlist','coupons'];
+const DB_HIDDEN={users:['password_hash']};
+async function dbCols(t){return(await pool.query("SELECT column_name,data_type FROM information_schema.columns WHERE table_schema='public' AND table_name=$1 ORDER BY ordinal_position",[t])).rows.filter(c=>!(DB_HIDDEN[t]||[]).includes(c.column_name));}
+app.get('/api/admin/db',auth('admin'),wrap(async(q,r)=>{const out=[];
+  for(const t of DB_TABLES){const cols=await dbCols(t);if(!cols.length)continue;
+    out.push({table:t,rows:(await pool.query('SELECT COUNT(*)::int n FROM "'+t+'"')).rows[0].n,columns:cols});}
+  r.json({tables:out});}));
+app.get('/api/admin/db/:table',auth('admin'),wrap(async(q,r)=>{const t=q.params.table;
+  if(!DB_TABLES.includes(t))return r.status(404).json({error:'Unknown table'});
+  const cols=await dbCols(t);if(!cols.length)return r.status(404).json({error:'Unknown table'});
+  const list=cols.map(c=>'"'+c.column_name+'"').join(',');
+  const total=(await pool.query('SELECT COUNT(*)::int n FROM "'+t+'"')).rows[0].n;
+  const rows=(await pool.query('SELECT '+list+' FROM "'+t+'" LIMIT 50')).rows;
+  r.json({table:t,total,shown:rows.length,columns:cols,hidden:DB_HIDDEN[t]||[],rows});}));
 app.get('/api/metrics',wrap(async(q,r)=>{const tot=os.totalmem(),fr=os.freemem();
   r.json({cpuPercent:Math.min(100,Math.round(os.loadavg()[0]/os.cpus().length*100)),memPercent:Math.round((tot-fr)/tot*100),
   memUsedMB:Math.round((tot-fr)/1048576),memTotalMB:Math.round(tot/1048576),cpus:os.cpus().length,
